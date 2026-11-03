@@ -16,7 +16,7 @@ public class Workshop {
   @Column(nullable=false, length=13) private String rfc;
   @Column(nullable=false, length=10) private String telefono;
   @Column(nullable=false, length=180) private String email;
-  @Column(length=4000) private String fotografia;
+  @Lob @Column(columnDefinition="LONGTEXT") private String fotografia;
   @Column(nullable=false, length=60) private String pais = "México";
   @Column(nullable=false, length=120) private String calle;
   @Column(nullable=false, length=20) private String numero;

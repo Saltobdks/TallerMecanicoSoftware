@@ -20,8 +20,8 @@ public class AuthController {
     User u=new User(); u.setNombre(r.nombre()); u.setEmail(r.email()); u.setPassword(encoder.encode(r.password())); users.save(u); return ResponseEntity.status(201).body(response(u));
   }
   @PostMapping("/login") public ResponseEntity<?> login(@Valid @RequestBody AuthDtos.Login r) {
-    User u=users.findByEmail(r.email().toLowerCase()).orElse(null);
-    if(u==null || !u.isActivo() || !encoder.matches(r.password(),u.getPassword())) return ResponseEntity.status(401).body(Map.of("message","Correo o contraseña incorrectos."));
+    String identifier=r.email().trim().toLowerCase(); User u=(identifier.contains("@") ? users.findByEmail(identifier) : users.findByUsername(identifier)).orElse(null);
+    if(u==null || !u.isActivo() || !encoder.matches(r.password(),u.getPassword())) return ResponseEntity.status(401).body(Map.of("message","Usuario/correo o contraseña incorrectos."));
     return ResponseEntity.ok(response(u));
   }
   @PostMapping("/password/forgot") public Map<String,String> forgot(@Valid @RequestBody AuthDtos.ResetRequest r) {

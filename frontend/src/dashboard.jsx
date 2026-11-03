@@ -1,10 +1,15 @@
-import React from 'react';
+import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {Building2, Users, LogOut, LayoutDashboard} from 'lucide-react';
-import './customer.css';
-
+import {Building2, Users, ShieldPlus, ArrowUpRight} from 'lucide-react';
+import AppShell from './AppShell';
+import {currentSession} from './session';
+import './dashboard.css';
+const API='http://localhost:8080/api';
 function Dashboard(){
-  const logout=()=>{localStorage.removeItem('token');location.href='/';};
-  return <main className="admin-layout"><aside className="sidebar"><a className="customer-brand" href="/dashboard.html"><Building2/>Motor<span>Flow</span></a><nav><a href="/dashboard.html"><LayoutDashboard/>Inicio</a><a href="/workshop.html"><Building2/>Crear / administrar talleres</a><a href="/customer.html"><Users/>Crear / administrar clientes</a></nav><button onClick={logout}><LogOut/>Cerrar sesión</button></aside><section className="admin-content"><p className="eyebrow">ADMINISTRACIÓN</p><h1>Panel de control</h1><p>Gestiona la operación por taller con acceso de mínimo privilegio.</p><div className="admin-cards"><a href="/workshop.html"><Building2/><b>Talleres</b><span>Alta y administración de sucursales.</span></a><a href="/customer.html"><Users/><b>Clientes</b><span>Alta, consulta, edición y suspensión.</span></a></div></section></main>;
+ const session=currentSession(),[form,setForm]=useState({nombre:'',username:'',email:'',password:'',role:'SECRETARIA'}),[notice,setNotice]=useState(''),[saving,setSaving]=useState(false);
+ const set=e=>setForm({...form,[e.target.name]:e.target.value});
+ const create=async e=>{e.preventDefault();setSaving(true);setNotice('');try{const r=await fetch(`${API}/users`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${session.token}`},body:JSON.stringify(form)}),body=await r.json();if(!r.ok)throw Error(body.detail||body.message||'No fue posible crear al usuario.');setNotice(`✓ ${body.message}`);setForm({nombre:'',username:'',email:'',password:'',role:'SECRETARIA'});}catch(error){setNotice(error.message)}finally{setSaving(false)}};
+ const canManageUsers=session?.role==='SUPERADMIN';
+ return <section className="dash-main"><header><div><p className="kicker">PANEL ADMINISTRATIVO</p><h1>Operación del taller</h1><span>Accesos disponibles para tu rol: {session?.role}.</span></div><div className="admin-badge"><ShieldPlus/> {session?.role}</div></header><div className="stats"><article><Building2/><div><small>Talleres</small><b>Gestiona sucursales</b></div><a href="/workshop.html"><ArrowUpRight/></a></article><article><Users/><div><small>Clientes</small><b>Gestiona cartera</b></div><a href="/customer.html"><ArrowUpRight/></a></article><article><ShieldPlus/><div><small>Sesión</small><b>Acceso protegido</b></div></article></div>{canManageUsers?<section className="user-panel"><div className="section-title"><p className="kicker">CONTROL DE ACCESO</p><h2>Dar de alta usuario</h2><span>Crea Administradores, Gerentes y Secretarías.</span></div><form onSubmit={create} className="user-form"><label>Nombre completo<input required name="nombre" value={form.nombre} onChange={set}/></label><label>Usuario<input required name="username" minLength="3" value={form.username} onChange={set}/></label><label>Correo corporativo<input required type="email" name="email" value={form.email} onChange={set}/></label><label>Contraseña temporal<input required minLength="10" type="password" name="password" value={form.password} onChange={set}/></label><label>Rol<select name="role" value={form.role} onChange={set}><option value="SECRETARIA">Secretaría — clientes</option><option value="GERENTE">Gerente — clientes y talleres</option><option value="ADMINISTRADOR">Administrador — clientes y talleres</option></select></label><button disabled={saving}>{saving?'Creando…':'Crear usuario'}</button></form>{notice&&<p className="dash-notice">{notice}</p>}<div className="roles-grid"><span><b>Secretaría</b>Edita y suspende clientes.</span><span><b>Gerencia</b>Gestiona clientes y talleres.</span><span><b>Administrador</b>Gestiona clientes y talleres.</span></div></section>:<section className="user-panel"><h2>Bienvenido</h2><span>Usa el menú lateral para acceder a los módulos autorizados.</span></section>}</section>;
 }
-createRoot(document.getElementById('root')).render(<Dashboard/>);
+createRoot(document.getElementById('root')).render(<AppShell active="dashboard"><Dashboard/></AppShell>);

@@ -20,7 +20,7 @@ public class CustomerFacade {
 
   /** Registra un cliente y lo asocia a la sucursal indicada dentro de una sola transacción. */
   @Transactional public CustomerDtos.Result registerCustomer(CustomerDtos.Register input, String authorization) {
-    guard.authorizeBearer(authorization);
+    guard.authorizeClientOperator(authorization);
     List<String> errors = new ArrayList<>(validation.validateCustomerFormat(input));
     errors.addAll(validation.validateStructuredAddress(input.address()));
     if (!errors.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, String.join(" ", errors));
@@ -39,7 +39,7 @@ public class CustomerFacade {
     }
   }
   @Transactional public CustomerDtos.Result updateCustomer(Long id, CustomerDtos.Update input, String authorization) {
-    guard.authorizeAdministrator(authorization); validate(input);
+    guard.authorizeClientOperator(authorization); validate(input);
     if (!workshopCatalog.existsById(input.workshopId())) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"El taller seleccionado no existe.");
     Customer customer=customers.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Cliente no encontrado."));
     if (customers.existsByEmailAndIdNot(input.email().trim().toLowerCase(),id) || customers.existsByTelefonoPersonalAndIdNot(input.telefonoPersonal(),id)) throw new ResponseStatusException(HttpStatus.CONFLICT,"Ya existe un cliente con ese correo o teléfono.");
@@ -47,11 +47,11 @@ public class CustomerFacade {
     return new CustomerDtos.Result(id,"Cliente actualizado correctamente.");
   }
   @Transactional public CustomerDtos.Result suspend(Long id, String authorization) {
-    guard.authorizeAdministrator(authorization); Customer customer=customers.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Cliente no encontrado.")); customer.suspender();
+    guard.authorizeClientOperator(authorization); Customer customer=customers.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Cliente no encontrado.")); customer.suspender();
     return new CustomerDtos.Result(id,"Cliente suspendido correctamente.");
   }
   @Transactional(readOnly=true) public CustomerDtos.PageResult list(Long workshopId,int page,int size,String direction,String authorization) {
-    guard.authorizeAdministrator(authorization);
+    guard.authorizeClientOperator(authorization);
     if (!workshopCatalog.existsById(workshopId)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"El taller seleccionado no existe.");
     if(page<0 || size<1 || size>10) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"La página debe ser válida y el máximo es 10 registros.");
     Sort.Direction sort="DESC".equalsIgnoreCase(direction)?Sort.Direction.DESC:Sort.Direction.ASC;

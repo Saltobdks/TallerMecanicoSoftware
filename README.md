@@ -40,3 +40,10 @@ Los registros públicos crean cuentas `CLIENTE`. Los roles elevados se asignan d
 - `GET /api/workshops`: catálogo autenticado para asociar clientes a una sucursal existente.
 - `GET /api/addresses/postal-codes/{cp}`: consulta el proveedor SEPOMEX configurado en `ADDRESS_PROVIDER_URL`; devuelve Estado, Municipio y las colonias para el selector. El proveedor se llama sólo desde el backend, por lo que se puede cambiar a COPOMEX sin exponer su token.
 - `/workshop.html` registra talleres y `/customer.html` registra clientes. Ambos conservan país, Estado, Municipio, Colonia, calle, número y CP en campos atómicos.
+
+## UC-CV-07: vehículos
+
+- `POST /api/vehicles`: registra un vehículo para un cliente que ya pertenece al taller. Requiere placa, marca, modelo y año; el VIN es opcional y único cuando se captura.
+- `GET /api/vehicles?workshopId={id}&placa={texto}` y `GET /api/vehicles/{id}?workshopId={id}`: consultan únicamente vehículos del taller indicado.
+- `/vehicle.html` permite seleccionar taller y cliente, dar de alta el vehículo y buscarlo por placa. Acceden `SUPERADMIN`, `ADMINISTRADOR`, `GERENTE` y `SECRETARIA`.
+- Documentación de contratos y operación: [backend](spec/documentacion/backend/API-UC-CV-07.md) y [frontend](spec/documentacion/frontend/INTERFAZ-UC-CV-07.md).
