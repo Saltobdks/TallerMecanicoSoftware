@@ -47,3 +47,10 @@ Los registros públicos crean cuentas `CLIENTE`. Los roles elevados se asignan d
 - `GET /api/vehicles?workshopId={id}&placa={texto}` y `GET /api/vehicles/{id}?workshopId={id}`: consultan únicamente vehículos del taller indicado.
 - `/vehicle.html` permite seleccionar taller y cliente, dar de alta el vehículo y buscarlo por placa. Acceden `SUPERADMIN`, `ADMINISTRADOR`, `GERENTE` y `SECRETARIA`.
 - Documentación de contratos y operación: [backend](spec/documentacion/backend/API-UC-CV-07.md) y [frontend](spec/documentacion/frontend/INTERFAZ-UC-CV-07.md).
+
+## UC-CV-08 y UC-CV-09: actualización y desactivación de vehículos
+
+- `PUT /api/vehicles/{id}?workshopId={id}` actualiza únicamente la ficha del vehículo; conserva cliente y taller.
+- `PATCH /api/vehicles/{id}/status?workshopId={id}` cambia el estado sin eliminar el vehículo. Las modificaciones y cambios de estado se registran en `vehiculo_auditoria`.
+- `/vehicle.html` permite editar, confirmar la desactivación y reactivar desde un botón con color de estado. Los selectores tienen el mismo formato visual que los demás campos.
+- Especificación y contratos: [SPEC](spec/UC-CV-08-09-vehiculos.md), [backend](spec/documentacion/backend/API-UC-CV-08-09.md) e [interfaz](spec/documentacion/frontend/INTERFAZ-UC-CV-08-09.md).

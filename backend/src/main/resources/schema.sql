@@ -26,9 +26,15 @@ CREATE TABLE IF NOT EXISTS cliente_taller (
 CREATE TABLE IF NOT EXISTS vehiculos (
   id BIGINT AUTO_INCREMENT PRIMARY KEY, cliente_id BIGINT NOT NULL, taller_id BIGINT NOT NULL,
   placa VARCHAR(10) NOT NULL, vin VARCHAR(17), marca VARCHAR(60) NOT NULL, modelo VARCHAR(80) NOT NULL,
-  anio INT NOT NULL, color VARCHAR(40),
+  anio INT NOT NULL, color VARCHAR(40), estatus VARCHAR(12) NOT NULL DEFAULT 'ACTIVO',
   CONSTRAINT uk_vehiculo_taller_placa UNIQUE (taller_id, placa), CONSTRAINT uk_vehiculo_vin UNIQUE (vin),
   CONSTRAINT fk_vehiculo_cliente FOREIGN KEY (cliente_id) REFERENCES clientes(id),
   CONSTRAINT fk_vehiculo_taller FOREIGN KEY (taller_id) REFERENCES talleres(id),
   INDEX idx_vehiculo_cliente (cliente_id)
+);
+CREATE TABLE IF NOT EXISTS vehiculo_auditoria (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY, vehiculo_id BIGINT NOT NULL, accion VARCHAR(32) NOT NULL,
+  actor_email VARCHAR(180) NOT NULL, estado_anterior LONGTEXT, estado_nuevo LONGTEXT NOT NULL,
+  fecha TIMESTAMP(6) NOT NULL, CONSTRAINT fk_auditoria_vehiculo FOREIGN KEY (vehiculo_id) REFERENCES vehiculos(id),
+  INDEX idx_auditoria_vehiculo_fecha (vehiculo_id, fecha)
 );

@@ -35,6 +35,7 @@ public class AuthGuardService {
     if (authenticatedUser(authorization).getRole().name().equals("SUPERADMIN")) return;
     throw new AccessDeniedException("Sólo Superadmin puede administrar usuarios.");
   }
+  public String authenticatedEmail(String authorization) { return authenticatedUser(authorization).getEmail(); }
   /** Roles que pueden consultar talleres para asociar un cliente. */
   public void authorizeCustomerManager(String authorization) { authorizeBearer(authorization); }
   private User authenticatedUser(String authorization) {
