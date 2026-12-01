@@ -1,7 +1,6 @@
 package mx.taller.repairorder;
 
 import java.io.ByteArrayOutputStream;
-import java.text.Normalizer;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -80,24 +79,31 @@ public class RepairOrderService {
  }
  private RepairOrderDtos.QuotationView quoteView(Quotation q){return new RepairOrderDtos.QuotationView(q.getId(),q.getCreatedAt(),q.getTechnicalDiagnosis(),q.getItems().stream().map(line->new RepairOrderDtos.QuotationLineView(line.getTipo(),line.getConcepto(),line.getCantidad(),line.getPrecioUnitario(),line.getImporte())).toList(),q.getSubtotal(),q.getIva(),q.getTotal(),q.getObservaciones());}
  private byte[] pdf(RepairOrder order,Quotation quote){
-  PDType1Font regular=new PDType1Font(FontName.HELVETICA),bold=new PDType1Font(FontName.HELVETICA_BOLD);
   try(PDDocument document=new PDDocument();ByteArrayOutputStream output=new ByteArrayOutputStream()){
-   PDPage page=new PDPage(PDRectangle.LETTER);document.addPage(page);float y=742;
+   PDType1Font regular=new PDType1Font(FontName.HELVETICA),bold=new PDType1Font(FontName.HELVETICA_BOLD);
+   PDPage page=new PDPage(PDRectangle.LETTER);document.addPage(page);float y=725;
    try(PDPageContentStream stream=new PDPageContentStream(document,page)){
-    y=write(stream,"COTIZACIÓN",50,y,bold,18);y-=8;
-    y=write(stream,"Folio de orden: "+order.getFolio(),50,y,bold,11);y=write(stream,"Fecha: "+quote.getCreatedAt().atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm")),50,y,regular,10);y-=8;
-    y=section(stream,"DATOS DEL CLIENTE Y VEHÍCULO",y,bold);y=writeWrapped(stream,"Cliente: "+order.getCustomer().getNombreCompleto(),50,y,regular,10);y=writeWrapped(stream,"Teléfono: "+order.getCustomer().getTelefonoPersonal()+" - Correo: "+order.getCustomer().getEmail(),50,y,regular,10);y=writeWrapped(stream,"Domicilio: "+order.getCustomer().getCalle()+" "+order.getCustomer().getNumero()+", "+order.getCustomer().getColonia()+", "+order.getCustomer().getMunicipio()+", "+order.getCustomer().getEstado()+", C.P. "+order.getCustomer().getCodigoPostal(),50,y,regular,10);y=writeWrapped(stream,"Vehículo: "+order.getVehicle().getMarca()+" "+order.getVehicle().getModelo()+" - Placas: "+order.getVehicle().getPlaca(),50,y,regular,10);y=write(stream,"Kilometraje: "+order.getOdometer()+" km - Combustible: "+(order.getFuelLevel()==null?"No especificado":order.getFuelLevel()),50,y,regular,10);y-=8;
-    y=section(stream,"FALLA REPORTADA",y,bold);y=writeWrapped(stream,order.getComplaint(),50,y,regular,10);y-=8;
-    y=section(stream,"DIAGNÓSTICO TÉCNICO",y,bold);y=writeWrapped(stream,quote.getTechnicalDiagnosis(),50,y,regular,10);y-=8;
-    y=section(stream,"CONCEPTOS COTIZADOS",y,bold);for(QuotationItem item:quote.getItems())y=writeWrapped(stream,item.getTipo()+" - "+item.getConcepto()+" - "+item.getCantidad()+" x $"+item.getPrecioUnitario()+" = $"+item.getImporte(),50,y,regular,10);y-=8;
-    y=section(stream,"TOTALES",y,bold);y=write(stream,"Subtotal: $"+quote.getSubtotal(),50,y,regular,10);y=write(stream,"IVA (16%): $"+quote.getIva(),50,y,regular,10);y=write(stream,"TOTAL: $"+quote.getTotal(),50,y,bold,12);if(quote.getObservaciones()!=null&&!quote.getObservaciones().isBlank()){y-=8;y=section(stream,"NOTAS",y,bold);writeWrapped(stream,quote.getObservaciones(),50,y,regular,10);}
+    fill(stream,0.10f,0.15f,0.29f);stream.addRect(0,665,612,127);stream.fill();
+    color(stream,1,1,1);text(stream,"MOTORFLOW",50,744,bold,20);text(stream,"COTIZACIÓN DE SERVICIO",50,718,regular,11);text(stream,"Folio: "+order.getFolio(),392,742,bold,10);text(stream,"Emitida: "+quote.getCreatedAt().atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm")),392,724,regular,9);
+    fill(stream,0.92f,0.95f,0.98f);stream.addRect(50,605,512,42);stream.fill();color(stream,0.10f,0.15f,0.29f);text(stream,"CLIENTE",64,629,bold,9);text(stream,"VEHÍCULO",318,629,bold,9);text(stream,"Nombre: "+order.getCustomer().getNombreCompleto(),64,613,regular,9);text(stream,order.getVehicle().getMarca()+" "+order.getVehicle().getModelo()+" - "+order.getVehicle().getPlaca(),318,613,regular,9);
+    y=584;color(stream,0.25f,0.29f,0.38f);y=labelValue(stream,"Teléfono",order.getCustomer().getTelefonoPersonal(),50,y,regular,bold);y=labelValue(stream,"Correo",order.getCustomer().getEmail(),50,y,regular,bold);y=labelValue(stream,"Domicilio",order.getCustomer().getCalle()+" "+order.getCustomer().getNumero()+", "+order.getCustomer().getColonia()+", "+order.getCustomer().getMunicipio()+", "+order.getCustomer().getEstado()+", C.P. "+order.getCustomer().getCodigoPostal(),50,y,regular,bold);y-=8;
+    y=heading(stream,"REPORTE TÉCNICO",y,bold);y=paragraph(stream,"Falla reportada: "+order.getComplaint(),50,y,regular,10);y=paragraph(stream,"Diagnóstico: "+quote.getTechnicalDiagnosis(),50,y-3,regular,10);y-=8;
+    y=heading(stream,"DETALLE DE LA COTIZACIÓN",y,bold);fill(stream,0.10f,0.15f,0.29f);stream.addRect(50,y-16,512,18);stream.fill();color(stream,1,1,1);text(stream,"TIPO",60,y-10,bold,8);text(stream,"CONCEPTO",140,y-10,bold,8);text(stream,"CANT.",405,y-10,bold,8);text(stream,"IMPORTE",475,y-10,bold,8);y-=27;
+    boolean shade=false;for(QuotationItem item:quote.getItems()){if(shade){fill(stream,0.96f,0.97f,0.99f);stream.addRect(50,y-13,512,18);stream.fill();}color(stream,0.18f,0.22f,0.31f);text(stream,item.getTipo().name(),60,y-2,regular,8);text(stream,truncate(item.getConcepto(),42),140,y-2,regular,8);text(stream,item.getCantidad().toPlainString(),410,y-2,regular,8);text(stream,"$"+item.getImporte(),475,y-2,bold,8);y-=19;shade=!shade;}
+    y-=5;fill(stream,0.92f,0.95f,0.98f);stream.addRect(355,y-48,207,53);stream.fill();color(stream,0.12f,0.16f,0.27f);text(stream,"Subtotal",370,y-11,regular,9);text(stream,"$"+quote.getSubtotal(),495,y-11,bold,9);text(stream,"IVA (16%)",370,y-25,regular,9);text(stream,"$"+quote.getIva(),495,y-25,bold,9);text(stream,"TOTAL",370,y-41,bold,12);text(stream,"$"+quote.getTotal(),485,y-41,bold,12);
+    if(quote.getObservaciones()!=null&&!quote.getObservaciones().isBlank()){y-=65;y=heading(stream,"NOTAS",y,bold);paragraph(stream,quote.getObservaciones(),50,y,regular,9);}
+    color(stream,0.43f,0.47f,0.55f);text(stream,"Esta cotización es una estimación sujeta a autorización del cliente.",50,40,regular,8);text(stream,"MotorFlow - Orden de reparación",410,40,regular,8);
    }
    document.save(output);return output.toByteArray();
   }catch(Exception ex){throw new IllegalStateException("No fue posible generar el PDF de la cotización.",ex);}
  }
- private float section(PDPageContentStream stream,String text,float y,PDType1Font font)throws java.io.IOException{stream.setNonStrokingColor(31f/255f,41f/255f,70f/255f);stream.addRect(50,y-16,512,21);stream.fill();stream.beginText();stream.setNonStrokingColor(1f,1f,1f);stream.setFont(font,10);stream.newLineAtOffset(58,y-10);stream.showText(pdfSafe(text));stream.endText();stream.setNonStrokingColor(0f,0f,0f);return y-28;}
- private float write(PDPageContentStream stream,String text,float x,float y,PDType1Font font,float size)throws java.io.IOException{stream.beginText();stream.setFont(font,size);stream.newLineAtOffset(x,y);stream.showText(pdfSafe(text));stream.endText();return y-(size+5);}
- private float writeWrapped(PDPageContentStream stream,String text,float x,float y,PDType1Font font,float size)throws java.io.IOException{StringBuilder line=new StringBuilder();for(String word:pdfSafe(text).replace('\n',' ').split("\\s+")){String candidate=line.isEmpty()?word:line+" "+word;if(font.getStringWidth(candidate)/1000*size>510){y=write(stream,line.toString(),x,y,font,size);line.setLength(0);line.append(word);}else{if(!line.isEmpty())line.append(' ');line.append(word);}}return line.isEmpty()?y:write(stream,line.toString(),x,y,font,size);}
- private String pdfSafe(String value){return Normalizer.normalize(value==null?"":value,Normalizer.Form.NFD).replaceAll("\\p{M}","").replaceAll("[^\\x20-\\x7E]","?");}
+ private float heading(PDPageContentStream stream,String value,float y,PDType1Font font)throws java.io.IOException{color(stream,0.10f,0.15f,0.29f);text(stream,value,50,y,font,10);return y-18;}
+ private float labelValue(PDPageContentStream stream,String label,String value,float x,float y,PDType1Font regular,PDType1Font bold)throws java.io.IOException{text(stream,label.toUpperCase()+":",x,y,bold,8);return paragraph(stream,value,x+68,y,regular,9)-2;}
+ private float paragraph(PDPageContentStream stream,String value,float x,float y,PDType1Font font,float size)throws java.io.IOException{StringBuilder line=new StringBuilder();for(String word:pdfSafe(value).replace('\n',' ').split("\\s+")){String candidate=line.isEmpty()?word:line+" "+word;if(font.getStringWidth(candidate)/1000*size>512-x){text(stream,line.toString(),x,y,font,size);y-=size+4;line.setLength(0);line.append(word);}else{if(!line.isEmpty())line.append(' ');line.append(word);}}if(!line.isEmpty()){text(stream,line.toString(),x,y,font,size);y-=size+4;}return y;}
+ private void text(PDPageContentStream stream,String value,float x,float y,PDType1Font font,float size)throws java.io.IOException{stream.beginText();stream.setFont(font,size);stream.newLineAtOffset(x,y);stream.showText(pdfSafe(value));stream.endText();}
+ private void color(PDPageContentStream stream,float r,float g,float b)throws java.io.IOException{stream.setNonStrokingColor(r,g,b);}
+ private void fill(PDPageContentStream stream,float r,float g,float b)throws java.io.IOException{color(stream,r,g,b);}
+ private String truncate(String value,int limit){String safe=pdfSafe(value);return safe.length()<=limit?safe:safe.substring(0,limit-3)+"...";}
+ private String pdfSafe(String value){return java.text.Normalizer.normalize(value==null?"":value,java.text.Normalizer.Form.NFD).replaceAll("\\p{M}","").replaceAll("[^\\x20-\\x7E]","?");}
  private ResponseStatusException notFound(String message){return new ResponseStatusException(HttpStatus.NOT_FOUND,message);} private ResponseStatusException badRequest(String message){return new ResponseStatusException(HttpStatus.BAD_REQUEST,message);}
 }
