@@ -5,10 +5,10 @@ La página `/orders.html` se integra como **Órdenes** en el menú lateral. Su e
 ## Flujo
 
 1. Selecciona taller, estado opcional y **Consultar órdenes**. La tabla pagina de diez en diez.
-2. Recepción selecciona cliente y un vehículo activo de ese cliente, registra kilometraje, combustible, falla, notas y hasta cuatro fotografías. El aviso muestra el folio generado.
-3. **Ver** abre la ficha. Recepción corrige datos de ingreso y adjunta imágenes; no cambia folio, cliente ni vehículo.
+2. Recepción selecciona cliente y un vehículo activo de ese cliente, registra kilometraje, combustible, falla, notas y hasta cuatro imágenes JPG o PNG (máximo 3 MiB por imagen). El aviso muestra el folio generado.
+3. **Ver** abre la ficha. Recepción corrige datos de ingreso y adjunta imágenes; las miniaturas abren o descargan la evidencia. No cambia folio, cliente ni vehículo.
 4. Asesoría selecciona un mecánico activo y usa **Entregar a diagnóstico**. Se requiere responsable.
-5. En diagnóstico se puede registrar una cotización y descargar su PDF. La interfaz inicial captura un concepto por operación; el backend conserva revisiones.
+5. En diagnóstico se puede registrar una cotización y el botón **Descargar PDF** descarga `cotizacion-<folio>.pdf`. El formulario muestra la falla reportada, exige diagnóstico técnico y permite agregar renglones de pieza, mano de obra o servicio, cada uno con cantidad y precio. El backend conserva revisiones.
 6. Administración cancela introduciendo un motivo. Una orden cancelada ya no muestra acciones mutables.
 
 ## Roles y estados

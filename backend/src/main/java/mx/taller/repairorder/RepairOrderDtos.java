@@ -12,8 +12,8 @@ public final class RepairOrderDtos {
  public record EvidenceInput(@NotBlank @Size(max=4_200_000) String image){}
  public record Assign(@NotNull @Positive Long assigneeId){}
  public record Cancel(@NotBlank @Size(max=500) String reason){}
- public record QuotationInput(@NotEmpty @Size(max=50) List<@Valid QuotationLine> items,@Size(max=1000) String notes){}
- public record QuotationLine(@NotBlank @Size(max=250) String description,@NotNull @DecimalMin(value="0.01") @Digits(integer=8,fraction=2) BigDecimal quantity,@NotNull @DecimalMin(value="0.00") @Digits(integer=12,fraction=2) BigDecimal unitPrice){}
+ public record QuotationInput(@NotBlank @Size(max=1500) String technicalDiagnosis,@NotEmpty @Size(max=50) List<@Valid QuotationLine> items,@Size(max=1000) String notes){}
+ public record QuotationLine(@NotNull QuotationItemType type,@NotBlank @Size(max=250) String description,@NotNull @DecimalMin(value="0.01") @Digits(integer=8,fraction=2) BigDecimal quantity,@NotNull @DecimalMin(value="0.00") @Digits(integer=12,fraction=2) BigDecimal unitPrice){}
  public record Result(Long orderId,String folio,String message){}
  public record PageResult(List<Item> content,long totalElements,int totalPages,int page,int size){}
  public record Item(Long id,String folio,RepairOrderStatus status,Instant receivedAt,String customer,String plate,String vehicle,String assignee,Long assigneeId,String complaint){}
@@ -23,7 +23,7 @@ public final class RepairOrderDtos {
  public record AssigneeInfo(Long id,String name,String role){}
  public record Evidence(Long id,String image,Instant createdAt,String actorEmail){}
  public record Audit(Long id,String action,String actorEmail,String detail,Instant date){}
- public record QuotationView(Long id,Instant createdAt,List<QuotationLineView> items,BigDecimal subtotal,BigDecimal iva,BigDecimal total,String notes){}
- public record QuotationLineView(String description,BigDecimal quantity,BigDecimal unitPrice,BigDecimal amount){}
+ public record QuotationView(Long id,Instant createdAt,String technicalDiagnosis,List<QuotationLineView> items,BigDecimal subtotal,BigDecimal iva,BigDecimal total,String notes){}
+ public record QuotationLineView(QuotationItemType type,String description,BigDecimal quantity,BigDecimal unitPrice,BigDecimal amount){}
  private RepairOrderDtos(){}
 }

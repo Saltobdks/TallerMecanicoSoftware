@@ -37,6 +37,10 @@ Excluido: inventario/refacciones, facturación, pago/autorización del cliente, 
 - ORD-AC-003: dada una orden vigente y un usuario `MECANICO`, cuando asesor lo asigna y entrega a diagnóstico, entonces el estado es `EN_DIAGNOSTICO`, la consulta del técnico incluye la orden y ambos eventos están auditados.
 - ORD-REQ-004: los operadores autorizados pueden registrar una cotización dirigida al cliente y vehículo de la orden y descargar su PDF.
 - ORD-AC-004: dada una orden no cancelada con al menos un concepto válido, cuando se guarda la cotización, entonces calcula subtotal/IVA/total con `BigDecimal`, conserva el historial y `GET .../quotation.pdf` responde PDF descargable.
+- ORD-REQ-006: la cotización identifica la falla reportada, incorpora un diagnóstico técnico y desglosa piezas de reemplazo, mano de obra o servicios con cantidad y precio.
+- ORD-AC-006: dado un diagnóstico técnico y renglones clasificados, cuando se genera el PDF, entonces contiene falla reportada, diagnóstico, tipo de cada concepto, importes y totales.
+- ORD-REQ-007: recepción puede adjuntar evidencia PNG/JPG a la recepción y consultar las imágenes desde la ficha.
+- ORD-AC-007: dado un archivo PNG/JPG de máximo 3 MiB, cuando recepción lo adjunta, entonces el servidor lo conserva como evidencia auditada y la ficha permite abrirlo o descargarlo.
 - ORD-REQ-005: sólo administración puede cancelar con motivo, preservando historial.
 - ORD-AC-005: dada una orden vigente, cuando administrador cancela con motivo, entonces queda `CANCELADA`, no admite nuevas mutaciones operativas y la auditoría conserva motivo y actor.
 - ORD-NFR-001: los listados usan paginación estable con tamaño máximo 25; las entradas usan DTOs y validación, y no exponen entidades JPA.
@@ -60,6 +64,8 @@ Excluido: inventario/refacciones, facturación, pago/autorización del cliente, 
 | ORD-TASK-001 | REQ-001, BR-001 | Entidades, repositorios, DTO, servicio y controlador `repairorder` |
 | ORD-TASK-002 | REQ-002, REQ-003, REQ-005 | Autorización por rol, transiciones, auditoría y restricciones de estado |
 | ORD-TASK-003 | REQ-004 | Cotización, cálculo monetario y respuesta PDF |
+| ORD-TASK-006 | REQ-006 | Diagnóstico técnico y desglose de piezas/servicios en API, UI y PDF |
+| ORD-TASK-007 | REQ-007 | Selector, validación y galería de evidencia en la interfaz |
 | ORD-TASK-004 | REQ-001 a REQ-005 | `orders.html`, React, navegación y estilos |
 | ORD-TASK-005 | Todos | documentación de API/UI y validación Maven/Vite |
 

@@ -40,18 +40,22 @@ Base: `http://localhost:8080/api`. Todas las rutas usan `Authorization: Bearer <
 }
 ```
 
-La evidencia es opcional: hasta cuatro JPG/PNG/WEBP, cada una de máximo 3 MiB. Cliente, vehículo y taller deben corresponder; el vehículo debe estar activo. La respuesta `201` incluye `orderId`, `folio` y mensaje. Folio, cliente y vehículo son inmutables.
+La evidencia es opcional: hasta cuatro JPG/PNG/WEBP, cada una de máximo 3 MiB. La interfaz de recepción ofrece JPG/PNG; la compatibilidad WEBP queda disponible para consumidores existentes de la API. Cliente, vehículo y taller deben corresponder; el vehículo debe estar activo. La respuesta `201` incluye `orderId`, `folio` y mensaje. Folio, cliente y vehículo son inmutables.
 
 ### Cotización
 
 ```json
 {
-  "items": [{"description":"Diagnóstico de frenos","quantity":1,"unitPrice":450.00}],
+  "technicalDiagnosis": "Pastillas delanteras desgastadas; se recomienda reemplazo.",
+  "items": [
+    {"type":"PIEZA","description":"Pastillas de freno delanteras","quantity":1,"unitPrice":850.00},
+    {"type":"MANO_DE_OBRA","description":"Instalación y ajuste","quantity":1,"unitPrice":450.00}
+  ],
   "notes":"Importes incluyen mano de obra cuando aplique"
 }
 ```
 
-Sólo se admite en `EN_DIAGNOSTICO` y crea una revisión conservando las anteriores. Calcula subtotal, IVA 16 % y total con dos decimales. El PDF muestra folio, cliente, vehículo, conceptos e importes.
+Sólo se admite en `EN_DIAGNOSTICO` y crea una revisión conservando las anteriores. Cada concepto se clasifica como `PIEZA`, `MANO_DE_OBRA` o `SERVICIO`; calcula subtotal, IVA 16 % y total con dos decimales. El PDF muestra folio, cliente, vehículo, falla reportada, diagnóstico, conceptos e importes.
 
 ### Reglas y errores
 

@@ -57,11 +57,11 @@ CREATE TABLE IF NOT EXISTS orden_auditoria (
 );
 CREATE TABLE IF NOT EXISTS cotizaciones (
   id BIGINT AUTO_INCREMENT PRIMARY KEY, orden_id BIGINT NOT NULL, subtotal DECIMAL(14,2) NOT NULL, iva DECIMAL(14,2) NOT NULL, total DECIMAL(14,2) NOT NULL,
-  observaciones VARCHAR(1000), creada_en TIMESTAMP(6) NOT NULL, creada_por VARCHAR(180) NOT NULL,
+  observaciones VARCHAR(1000), diagnostico_tecnico VARCHAR(1500), creada_en TIMESTAMP(6) NOT NULL, creada_por VARCHAR(180) NOT NULL,
   CONSTRAINT fk_cotizacion_orden FOREIGN KEY (orden_id) REFERENCES ordenes_reparacion(id), INDEX idx_cotizacion_orden (orden_id)
 );
 CREATE TABLE IF NOT EXISTS cotizacion_conceptos (
-  id BIGINT AUTO_INCREMENT PRIMARY KEY, cotizacion_id BIGINT NOT NULL, concepto VARCHAR(250) NOT NULL, cantidad DECIMAL(12,2) NOT NULL,
+  id BIGINT AUTO_INCREMENT PRIMARY KEY, cotizacion_id BIGINT NOT NULL, tipo VARCHAR(20) NOT NULL, concepto VARCHAR(250) NOT NULL, cantidad DECIMAL(12,2) NOT NULL,
   precio_unitario DECIMAL(14,2) NOT NULL, importe DECIMAL(14,2) NOT NULL,
   CONSTRAINT fk_concepto_cotizacion FOREIGN KEY (cotizacion_id) REFERENCES cotizaciones(id)
 );
