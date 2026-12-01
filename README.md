@@ -26,7 +26,7 @@ Se crea al iniciar la API con `SUPERADMIN_EMAIL` y `SUPERADMIN_PASSWORD`; cámbi
 
 ## Roles
 
-`SUPERADMIN > ADMINISTRADOR > DUENO > GERENTE > SECRETARIA > MECANICO > CLIENTE`.
+`SUPERADMIN > ADMINISTRADOR > DUENO > GERENTE / ASESOR_SERVICIO > SECRETARIA > MECANICO > CLIENTE`.
 
 Los registros públicos crean cuentas `CLIENTE`. Los roles elevados se asignan desde el módulo de usuarios por alguien con permisos suficientes.
 
@@ -54,3 +54,9 @@ Los registros públicos crean cuentas `CLIENTE`. Los roles elevados se asignan d
 - `PATCH /api/vehicles/{id}/status?workshopId={id}` cambia el estado sin eliminar el vehículo. Las modificaciones y cambios de estado se registran en `vehiculo_auditoria`.
 - `/vehicle.html` permite editar, confirmar la desactivación y reactivar desde un botón con color de estado. Los selectores tienen el mismo formato visual que los demás campos.
 - Especificación y contratos: [SPEC](spec/UC-CV-08-09-vehiculos.md), [backend](spec/documentacion/backend/API-UC-CV-08-09.md) e [interfaz](spec/documentacion/frontend/INTERFAZ-UC-CV-08-09.md).
+
+## UC-OR-01: órdenes de reparación
+
+- `/orders.html` registra la recepción de un vehículo existente, genera folio, permite evidencia, asignación de mecánico, entrega a diagnóstico y cotización con PDF.
+- Las correcciones no cambian folio, cliente ni vehículo; la cancelación administrativa exige motivo y conserva la bitácora.
+- La especificación y guías de continuidad están en [SPEC](spec/UC-OR-01-ordenes-reparacion.md), [API](spec/documentacion/backend/API-UC-OR-01-ordenes.md) e [interfaz](spec/documentacion/frontend/INTERFAZ-UC-OR-01-ordenes.md).
