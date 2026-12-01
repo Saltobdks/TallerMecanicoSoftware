@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS ordenes_reparacion (
   id BIGINT AUTO_INCREMENT PRIMARY KEY, taller_id BIGINT NOT NULL, cliente_id BIGINT NOT NULL, vehiculo_id BIGINT NOT NULL,
   folio VARCHAR(32) NOT NULL, estatus VARCHAR(20) NOT NULL, fecha_recepcion TIMESTAMP(6) NOT NULL,
   kilometraje INT, nivel_combustible VARCHAR(24), descripcion_falla VARCHAR(1500) NOT NULL, notas_recepcion VARCHAR(1500),
-  responsable_id BIGINT, fecha_diagnostico TIMESTAMP(6), motivo_cancelacion VARCHAR(500),
+  responsable_id BIGINT, fecha_diagnostico TIMESTAMP(6), fecha_salida TIMESTAMP(6), motivo_cancelacion VARCHAR(500),
   CONSTRAINT uk_orden_folio UNIQUE (folio), CONSTRAINT fk_orden_taller FOREIGN KEY (taller_id) REFERENCES talleres(id),
   CONSTRAINT fk_orden_cliente FOREIGN KEY (cliente_id) REFERENCES clientes(id), CONSTRAINT fk_orden_vehiculo FOREIGN KEY (vehiculo_id) REFERENCES vehiculos(id),
   INDEX idx_orden_taller_fecha (taller_id, fecha_recepcion), INDEX idx_orden_responsable_estado (responsable_id, estatus)

@@ -25,13 +25,15 @@ public class RepairOrder {
   @Column(name="notas_recepcion",length=1500) private String receptionNotes;
   @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="responsable_id") private User assignee;
   @Column(name="fecha_diagnostico") private Instant sentToDiagnosisAt;
+  @Column(name="fecha_salida") private Instant completedAt;
   @Column(name="motivo_cancelacion",length=500) private String cancellationReason;
   protected RepairOrder() {}
   RepairOrder(Long workshopId,Customer customer,Vehicle vehicle,String folio,RepairOrderDtos.Create input){this.workshopId=workshopId;this.customer=customer;this.vehicle=vehicle;this.folio=folio;odometer=input.odometer();fuelLevel=blank(input.fuelLevel());complaint=input.complaint().trim();receptionNotes=blank(input.receptionNotes());}
   void applyReception(RepairOrderDtos.Reception input){odometer=input.odometer();fuelLevel=blank(input.fuelLevel());complaint=input.complaint().trim();receptionNotes=blank(input.receptionNotes());}
   void assign(User user){assignee=user;}
   void sendToDiagnosis(){estatus=RepairOrderStatus.EN_DIAGNOSTICO;sentToDiagnosisAt=Instant.now();}
+  void complete(){estatus=RepairOrderStatus.TERMINADA;completedAt=Instant.now();}
   void cancel(String reason){estatus=RepairOrderStatus.CANCELADA;cancellationReason=reason.trim();}
-  public Long getId(){return id;} public Long getWorkshopId(){return workshopId;} public Customer getCustomer(){return customer;} public Vehicle getVehicle(){return vehicle;} public String getFolio(){return folio;} public RepairOrderStatus getEstatus(){return estatus;} public Instant getReceivedAt(){return receivedAt;} public Integer getOdometer(){return odometer;} public String getFuelLevel(){return fuelLevel;} public String getComplaint(){return complaint;} public String getReceptionNotes(){return receptionNotes;} public User getAssignee(){return assignee;} public Instant getSentToDiagnosisAt(){return sentToDiagnosisAt;} public String getCancellationReason(){return cancellationReason;}
+  public Long getId(){return id;} public Long getWorkshopId(){return workshopId;} public Customer getCustomer(){return customer;} public Vehicle getVehicle(){return vehicle;} public String getFolio(){return folio;} public RepairOrderStatus getEstatus(){return estatus;} public Instant getReceivedAt(){return receivedAt;} public Integer getOdometer(){return odometer;} public String getFuelLevel(){return fuelLevel;} public String getComplaint(){return complaint;} public String getReceptionNotes(){return receptionNotes;} public User getAssignee(){return assignee;} public Instant getSentToDiagnosisAt(){return sentToDiagnosisAt;} public Instant getCompletedAt(){return completedAt;} public String getCancellationReason(){return cancellationReason;}
   private String blank(String value){return value==null||value.isBlank()?null:value.trim();}
 }

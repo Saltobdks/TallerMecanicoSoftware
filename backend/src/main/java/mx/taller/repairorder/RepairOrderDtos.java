@@ -17,7 +17,7 @@ public final class RepairOrderDtos {
  public record Result(Long orderId,String folio,String message){}
  public record PageResult(List<Item> content,long totalElements,int totalPages,int page,int size){}
  public record Item(Long id,String folio,RepairOrderStatus status,Instant receivedAt,String customer,String plate,String vehicle,String assignee,Long assigneeId,String complaint){}
- public record Detail(Long id,String folio,RepairOrderStatus status,Instant receivedAt,Long workshopId,CustomerInfo customer,VehicleInfo vehicle,Integer odometer,String fuelLevel,String complaint,String receptionNotes,AssigneeInfo assignee,Instant sentToDiagnosisAt,String cancellationReason,List<Evidence> evidence,List<Audit> audit,List<QuotationView> quotations){}
+ public record Detail(Long id,String folio,RepairOrderStatus status,Instant receivedAt,Instant completedAt,Long workshopId,CustomerInfo customer,VehicleInfo vehicle,Integer odometer,String fuelLevel,String complaint,String receptionNotes,AssigneeInfo assignee,Instant sentToDiagnosisAt,String cancellationReason,List<Evidence> evidence,List<Audit> audit,List<QuotationView> quotations){}
  public record CustomerInfo(Long id,String name,String phone,String email){}
  public record VehicleInfo(Long id,String plate,String brand,String model,Integer year,String color){}
  public record AssigneeInfo(Long id,String name,String role){}

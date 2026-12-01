@@ -14,6 +14,7 @@ Incluido:
 - Asignación de técnico/mecánico, entrega interna a diagnóstico y consulta para técnicos.
 - Cotización con conceptos, importes `BigDecimal`, reporte asociado al cliente/vehículo y descarga PDF.
 - Cancelación administrativa con motivo y conservación de historial.
+- Registro automático de fecha/hora de ingreso y de salida al finalizar una orden.
 - Interfaz React/Vite, navegación, contrato de API y documentación para continuidad.
 
 Excluido: inventario/refacciones, facturación, pago/autorización del cliente, cierre de reparación, agenda, notificaciones, firma digital, envío de correo y almacenamiento externo de archivos.
@@ -23,7 +24,7 @@ Excluido: inventario/refacciones, facturación, pago/autorización del cliente, 
 - Confirmado: Spring Boot 3.5.9, Java 21, JPA/MySQL, JWT bearer y React/Vite.
 - DEC-001: `SECRETARIA` representa a recepción, `GERENTE` y el nuevo `ASESOR_SERVICIO` pueden operar como asesor; `MECANICO` representa al técnico. Se mantiene `MECANICO` para no romper cuentas existentes.
 - DEC-002: la evidencia se recibe como data URL de imagen JPG/PNG/WEBP de máximo 3 MiB. Es suficiente para el entorno local actual; un repositorio de archivos es una ampliación futura.
-- DEC-003: el PDF se genera sin dependencia adicional para limitar cambios: un documento PDF textual de una página con datos sanitizados de la cotización. Cotizaciones extensas requerirán una solución de reportes como ampliación.
+- DEC-003: el PDF se genera con PDFBox y contiene una cotización legible con datos de contacto del cliente. Cotizaciones extensas requerirán paginación como ampliación.
 - DEC-004: no hay asociación usuario-taller en el modelo actual. Se valida rol, estado y existencia del responsable, y se documenta que la asignación por sucursal queda pendiente de ese futuro módulo.
 
 ## Requisitos y criterios
@@ -41,6 +42,8 @@ Excluido: inventario/refacciones, facturación, pago/autorización del cliente, 
 - ORD-AC-006: dado un diagnóstico técnico y renglones clasificados, cuando se genera el PDF, entonces contiene falla reportada, diagnóstico, tipo de cada concepto, importes y totales.
 - ORD-REQ-007: recepción puede adjuntar evidencia PNG/JPG a la recepción y consultar las imágenes desde la ficha.
 - ORD-AC-007: dado un archivo PNG/JPG de máximo 3 MiB, cuando recepción lo adjunta, entonces el servidor lo conserva como evidencia auditada y la ficha permite abrirlo o descargarlo.
+- ORD-REQ-008: el sistema registra automáticamente la fecha y hora de ingreso en la recepción y permite finalizar la orden registrando fecha y hora de salida.
+- ORD-AC-008: dada una orden en diagnóstico con cotización, cuando asesoría la finaliza, entonces queda `TERMINADA`, conserva la fecha/hora de ingreso, registra fecha/hora de salida y audita el cierre.
 - ORD-REQ-005: sólo administración puede cancelar con motivo, preservando historial.
 - ORD-AC-005: dada una orden vigente, cuando administrador cancela con motivo, entonces queda `CANCELADA`, no admite nuevas mutaciones operativas y la auditoría conserva motivo y actor.
 - ORD-NFR-001: los listados usan paginación estable con tamaño máximo 25; las entradas usan DTOs y validación, y no exponen entidades JPA.
@@ -56,6 +59,7 @@ Excluido: inventario/refacciones, facturación, pago/autorización del cliente, 
 - `PATCH /api/repair-orders/{id}/assignee?workshopId=` y `PATCH .../diagnosis` — asesor.
 - `PUT /api/repair-orders/{id}/quotation?workshopId=` y `GET .../quotation.pdf` — roles operativos conforme a implementación.
 - `PATCH /api/repair-orders/{id}/cancel?workshopId=` — administración.
+- `PATCH /api/repair-orders/{id}/complete?workshopId=` — asesoría; finaliza y registra la salida.
 
 ## Tareas y validación
 
@@ -66,6 +70,7 @@ Excluido: inventario/refacciones, facturación, pago/autorización del cliente, 
 | ORD-TASK-003 | REQ-004 | Cotización, cálculo monetario y respuesta PDF |
 | ORD-TASK-006 | REQ-006 | Diagnóstico técnico y desglose de piezas/servicios en API, UI y PDF |
 | ORD-TASK-007 | REQ-007 | Selector, validación y galería de evidencia en la interfaz |
+| ORD-TASK-008 | REQ-008 | Estado terminada, fechas de ingreso/salida, transición y auditoría |
 | ORD-TASK-004 | REQ-001 a REQ-005 | `orders.html`, React, navegación y estilos |
 | ORD-TASK-005 | Todos | documentación de API/UI y validación Maven/Vite |
 
