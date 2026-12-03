@@ -11,6 +11,8 @@ app:
   jwt-secret: ${JWT_SECRET:Q2FtYmlhRXN0ZVNlY3JldG8tMzJCeXRlcy1Nbmltbw==}
   encryption-key: ${DATA_ENCRYPTION_KEY:Q2FtYmlhRXN0ZUNsYXZlQUVTMjU2RGVCYXNlNjQ=}
   frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  # Sólo para desarrollo local: permite probar el correo 2FA sin SMTP real.
+  local-mail-expose-code: ${LOCAL_MAIL_EXPOSE_CODE:true}
   superadmin-email: ${SUPERADMIN_EMAIL:superadmin@taller.local}
   superadmin-password: ${SUPERADMIN_PASSWORD:CambiaEstaClave123!}
   address:

@@ -8,6 +8,7 @@ import {
   Plus,
   X,
   FileX2,
+  ListChecks,
 } from "lucide-react";
 import AppShell from "./AppShell";
 import { currentSession } from "./session";
@@ -33,6 +34,7 @@ const rights = {
   ],
   advisor: ["SUPERADMIN", "ADMINISTRADOR", "GERENTE", "ASESOR_SERVICIO"],
   admin: ["SUPERADMIN", "ADMINISTRADOR"],
+  technician: ["MECANICO"],
 };
 const auth = () => ({
   Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
@@ -180,6 +182,26 @@ function QuoteForm({ complaint, save, close }) {
     </form>
   );
 }
+const checkpoints = ["Frenos", "Bolsas de aire", "Niveles de aceite", "Luces", "Rotación de llantas", "Filtro de aire", "Batería", "Refrigerante", "Suspensión", "Escáner básico"];
+function ChecklistForm({ save, close }) {
+  const [items, setItems] = useState(checkpoints.map((checkpoint) => ({ checkpoint, result: "CORRECTO", finding: "Sin anomalías detectadas.", recommendation: "", evidence: "" })));
+  const update = (index, key, value) => setItems(items.map((item, i) => i === index ? { ...item, [key]: value } : item));
+  const image = (index, file) => {
+    if (!file) return;
+    if (!["image/jpeg", "image/png"].includes(file.type) || file.size > 3 * 1024 * 1024) return window.alert("La evidencia debe ser JPG/PNG y máximo 3 MB.");
+    const reader = new FileReader(); reader.onload = () => update(index, "evidence", reader.result); reader.readAsDataURL(file);
+  };
+  return <form className="quote-form" onSubmit={(event) => { event.preventDefault(); save({ items }); }}>
+    <h3><ListChecks /> Checklist técnico</h3><p className="quote-complaint">Completa inspección, hallazgos y servicios recomendados.</p>
+    {items.map((item, index) => <div className="checklist-line" key={item.checkpoint}>
+      <b>{item.checkpoint}</b><select value={item.result} onChange={(e) => update(index, "result", e.target.value)}><option value="CORRECTO">Correcto</option><option value="ATENCION">Requiere atención</option><option value="NO_APLICA">No aplica</option></select>
+      <textarea required maxLength="1000" value={item.finding} placeholder="Hallazgo" onChange={(e) => update(index, "finding", e.target.value)} />
+      <textarea maxLength="1000" value={item.recommendation} placeholder="Servicio recomendado" onChange={(e) => update(index, "recommendation", e.target.value)} />
+      <label>Evidencia JPG/PNG<input type="file" accept="image/jpeg,image/png" onChange={(e) => image(index, e.target.files?.[0])} /></label>{item.evidence && <small>✓ Imagen lista</small>}
+    </div>)}
+    <div className="form-actions"><button className="customer-submit">Guardar checklist</button><button type="button" className="customer-secondary" onClick={close}>Cancelar</button></div>
+  </form>;
+}
 function Orders() {
   const session = currentSession(),
     [form, setForm] = useState(empty),
@@ -193,7 +215,8 @@ function Orders() {
     [page, setPage] = useState(0),
     [pages, setPages] = useState(0),
     [status, setStatus] = useState(""),
-    [quoteOpen, setQuoteOpen] = useState(false);
+    [quoteOpen, setQuoteOpen] = useState(false),
+    [checklistOpen, setChecklistOpen] = useState(false);
   const can = (key) => rights[key].includes(session?.role);
   useEffect(() => {
     fetch(`${API}/workshops`, { headers: auth() })
@@ -261,6 +284,7 @@ function Orders() {
       if (!r.ok) throw Error(msg(data));
       setSelected(data);
       setQuoteOpen(false);
+      setChecklistOpen(false);
       if (can("advisor")) {
         const a = await fetch(
             `${API}/repair-orders/assignees?workshopId=${form.workshopId}`,
@@ -353,12 +377,12 @@ function Orders() {
       setNotice(e.message);
     }
   };
-  const pdf = async () => {
+  const pdf = async (kind = "quotation", quotationId = "") => {
     // Abrimos la pestaña durante el clic; así no se bloquea al terminar fetch.
     const viewer = window.open("", "_blank");
     try {
       const r = await fetch(
-        `${API}/repair-orders/${selected.id}/quotation.pdf?workshopId=${form.workshopId}`,
+        `${API}/repair-orders/${selected.id}/${kind}.pdf?workshopId=${form.workshopId}${quotationId ? `&quotationId=${quotationId}` : ""}`,
         { headers: auth() },
       );
       if (!r.ok) throw Error(msg(await parse(r)));
@@ -381,7 +405,7 @@ function Orders() {
       <header>
         <span className="customer-brand">
           <ClipboardList />
-          Motor<span>Flow</span>
+          A todo <span>gas</span>
         </span>
         <span>Fase 2 · Órdenes de reparación</span>
       </header>
@@ -679,14 +703,13 @@ function Orders() {
             )}
             {["EN_DIAGNOSTICO", "TERMINADA"].includes(selected.status) && (
               <div className="form-actions">
-                {selected.status === "EN_DIAGNOSTICO" && <button className="icon-action" onClick={() => setQuoteOpen(true)}><Plus /> Registrar cotización</button>}
-                {selected.quotations?.length > 0 && (
-                  <button className="icon-action" onClick={pdf}>
-                    <Download /> Descargar PDF
-                  </button>
-                )}
+                {can("technician") && selected.status === "EN_DIAGNOSTICO" && <button type="button" className="icon-action" onClick={() => setChecklistOpen(true)}><ListChecks /> Completar checklist</button>}
+                {selected.checklists?.length > 0 && <button type="button" className="icon-action" onClick={() => pdf("checklist")}><Download /> PDF checklist</button>}
+                {selected.status === "EN_DIAGNOSTICO" && <button type="button" className="icon-action" onClick={() => setQuoteOpen(true)}><Plus /> Registrar cotización</button>}
+                {selected.quotations?.length > 0 && <button type="button" className="icon-action" onClick={() => pdf("quotation", selected.quotations[0].id)}><Download /> PDF cotización</button>}
               </div>
             )}
+            {checklistOpen && <ChecklistForm save={async (data) => { if (await action("checklist", "POST", data)) setChecklistOpen(false); }} close={() => setChecklistOpen(false)} />}
             {quoteOpen && (
               <QuoteForm
                 complaint={selected.complaint}
@@ -697,6 +720,8 @@ function Orders() {
                 close={() => setQuoteOpen(false)}
               />
             )}{" "}
+            {selected.quotations?.length > 0 && <section className="quote-history"><h3>Cotizaciones y respuesta del cliente</h3>{selected.quotations.map((quotation) => <article key={quotation.id}><b>Versión {quotation.version} · ${quotation.total}</b><span className="status-badge">{quotation.decision}</span><button type="button" className="icon-action" onClick={() => pdf("quotation", quotation.id)}><Download /> PDF</button>{can("technician") && quotation.decision === "PENDIENTE" && <><button type="button" className="customer-secondary" onClick={() => action(`quotations/${quotation.id}/decision`, "PATCH", { decision: "AUTORIZADA", channel: window.prompt("Canal externo (teléfono, WhatsApp, presencial):", "Teléfono") || "Teléfono", note: window.prompt("Nota opcional:") || "" })}>Autorizar</button><button type="button" className="customer-secondary" onClick={() => action(`quotations/${quotation.id}/decision`, "PATCH", { decision: "RECHAZADA", channel: window.prompt("Canal externo (teléfono, WhatsApp, presencial):", "Teléfono") || "Teléfono", note: window.prompt("Motivo o nota:") || "" })}>Rechazar</button></>} {quotation.decision !== "PENDIENTE" && <small>{quotation.decisionChannel} · {quotation.decisionNote || "Sin nota"}</small>}</article>)}</section>}
+            {selected.localMail?.length > 0 && <section className="quote-history"><h3>Avisos enviados al cliente (buzón local)</h3>{selected.localMail.map((mail) => <article key={mail.id}><b>{mail.subject}</b><small>Para: {mail.recipient} · Adjuntos: {mail.attachments}</small><p>{mail.body}</p></article>)}</section>}
             {can("admin") && !["CANCELADA", "TERMINADA"].includes(selected.status) && (
               <button
                 className="status-toggle status-toggle-active"

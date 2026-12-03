@@ -57,11 +57,26 @@ CREATE TABLE IF NOT EXISTS orden_auditoria (
 );
 CREATE TABLE IF NOT EXISTS cotizaciones (
   id BIGINT AUTO_INCREMENT PRIMARY KEY, orden_id BIGINT NOT NULL, subtotal DECIMAL(14,2) NOT NULL, iva DECIMAL(14,2) NOT NULL, total DECIMAL(14,2) NOT NULL,
-  observaciones VARCHAR(1000), diagnostico_tecnico VARCHAR(1500), creada_en TIMESTAMP(6) NOT NULL, creada_por VARCHAR(180) NOT NULL,
+  observaciones VARCHAR(1000), diagnostico_tecnico VARCHAR(1500), version INT NOT NULL, decision VARCHAR(16) NOT NULL DEFAULT 'PENDIENTE', canal_decision VARCHAR(40), nota_decision VARCHAR(1000), decidida_en TIMESTAMP(6), creada_en TIMESTAMP(6) NOT NULL, creada_por VARCHAR(180) NOT NULL,
   CONSTRAINT fk_cotizacion_orden FOREIGN KEY (orden_id) REFERENCES ordenes_reparacion(id), INDEX idx_cotizacion_orden (orden_id)
 );
 CREATE TABLE IF NOT EXISTS cotizacion_conceptos (
   id BIGINT AUTO_INCREMENT PRIMARY KEY, cotizacion_id BIGINT NOT NULL, tipo VARCHAR(20) NOT NULL, concepto VARCHAR(250) NOT NULL, cantidad DECIMAL(12,2) NOT NULL,
   precio_unitario DECIMAL(14,2) NOT NULL, importe DECIMAL(14,2) NOT NULL,
   CONSTRAINT fk_concepto_cotizacion FOREIGN KEY (cotizacion_id) REFERENCES cotizaciones(id)
+);
+CREATE TABLE IF NOT EXISTS checklists_tecnicos (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY, orden_id BIGINT NOT NULL, creado_en TIMESTAMP(6) NOT NULL, creada_por VARCHAR(180) NOT NULL, completed BOOLEAN NOT NULL DEFAULT FALSE,
+  CONSTRAINT fk_checklist_orden FOREIGN KEY (orden_id) REFERENCES ordenes_reparacion(id), INDEX idx_checklist_orden (orden_id)
+);
+CREATE TABLE IF NOT EXISTS checklist_puntos (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY, checklist_id BIGINT NOT NULL, punto VARCHAR(80) NOT NULL, result VARCHAR(16) NOT NULL, hallazgo VARCHAR(1000) NOT NULL, recomendacion VARCHAR(1000), evidencia MEDIUMTEXT,
+  CONSTRAINT uk_checklist_punto UNIQUE (checklist_id,punto), CONSTRAINT fk_punto_checklist FOREIGN KEY (checklist_id) REFERENCES checklists_tecnicos(id)
+);
+CREATE TABLE IF NOT EXISTS correos_locales (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY, orden_id BIGINT NOT NULL, destinatario VARCHAR(180) NOT NULL, subject VARCHAR(180) NOT NULL, body VARCHAR(3000) NOT NULL, adjuntos VARCHAR(250), creado_en TIMESTAMP(6) NOT NULL,
+  CONSTRAINT fk_correo_orden FOREIGN KEY (orden_id) REFERENCES ordenes_reparacion(id), INDEX idx_correo_orden_fecha (orden_id,creado_en)
+);
+CREATE TABLE IF NOT EXISTS retos_acceso_2fa (
+  id VARCHAR(36) PRIMARY KEY, email VARCHAR(180) NOT NULL, codigo_hash VARCHAR(100) NOT NULL, vence_en TIMESTAMP(6) NOT NULL, attempts INT NOT NULL DEFAULT 0, usado_en TIMESTAMP(6), INDEX idx_reto_email (email)
 );
