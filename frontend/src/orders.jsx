@@ -366,6 +366,7 @@ function Orders() {
             customerId: Number(form.customerId),
             vehicleId: Number(form.vehicleId),
             odometer: Number(form.odometer),
+            evidence: form.evidence.map((image) => ({ image })),
           }),
         }),
         data = await parse(r);
