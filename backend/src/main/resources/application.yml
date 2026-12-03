@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3307/taller?useSSL=false&serverTimezone=UTC}
+    url: ${DB_URL:jdbc:mysql://localhost:3308/taller?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
     username: ${DB_USER:taller_app}
     password: ${MYSQL_PASSWORD:cambia-esta-clave}
   jpa:
@@ -11,5 +11,11 @@ app:
   jwt-secret: ${JWT_SECRET:Q2FtYmlhRXN0ZVNlY3JldG8tMzJCeXRlcy1Nbmltbw==}
   encryption-key: ${DATA_ENCRYPTION_KEY:Q2FtYmlhRXN0ZUNsYXZlQUVTMjU2RGVCYXNlNjQ=}
   frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  # Sólo para desarrollo local: permite probar el correo 2FA sin SMTP real.
+  local-mail-expose-code: ${LOCAL_MAIL_EXPOSE_CODE:true}
   superadmin-email: ${SUPERADMIN_EMAIL:superadmin@taller.local}
   superadmin-password: ${SUPERADMIN_PASSWORD:CambiaEstaClave123!}
+  address:
+    # Endpoint compatible con SEPOMEX. Puede sustituirse por COPOMEX en producción.
+    provider-url: ${ADDRESS_PROVIDER_URL:https://sepomex.icalialabs.com/api/v1/zip_codes/}
+    connect-timeout-ms: ${ADDRESS_CONNECT_TIMEOUT_MS:3000}
